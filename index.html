@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unwrap the Wolfsonian</title>
+<meta name="claude:search" content="An interactive holiday page where visitors tear virtual wrapping paper off two museum objects: a 1942 die-cut Season's Greetings card and a c. 1965 Austria travel pamphlet. Drag across the gift or press Unwrap, then read the object's story, a look-closer detail and catalogue facts. Black-and-white page with festive patterned paper, ribbon and a star-shaped pull bow; like a scratch-off reveal or digital gift opening.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--soft:#a8a8a8;--red:#fff;--blue:#fff;--card:#141414;--line:#3a3a3a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Roboto,system-ui,sans-serif;font-weight:400;overflow-x:clip}
+h1,h2{font-family:Roboto,system-ui,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#000;color:#fff;padding:32px 20px 26px;border-bottom:1px solid #2a2a2a}
+.wrap{max-width:1100px;margin:0 auto}
+header p{margin:10px 0 0;max-width:60ch;font-size:17px}
+header .kick{font-size:13px;font-weight:500;color:#8c8c8c;margin:0 0 12px;letter-spacing:.02em}
+header p{color:#cfcfcf}
+h1{font-size:clamp(34px,7vw,52px)}
+</style>
+<header><div class="wrap">
+<p class="kick">The Wolfsonian–FIU · Holiday 2026</p>
+<h1>Unwrap the collection</h1>
+<p>Two objects from the collection are waiting under the paper.</p>
+</div></header>
+
+<style>
+.tabs{display:flex;gap:10px;flex-wrap:wrap;padding:20px 20px 0;max-width:1140px;margin:0 auto}
+.tab{flex:1 1 200px;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:56px}
+.tab b{display:block;font-size:16px}
+.tab span{font-size:14px;color:var(--soft)}
+.tab[aria-selected=true]{border-color:var(--red)}
+.tab b{font-weight:500}
+.tab.done b::after{content:" · opened";font-weight:300;color:var(--soft)}
+</style>
+<nav class="tabs" role="tablist" aria-label="Gifts" id="tabs"></nav>
+
+<style>
+main{max-width:1140px;margin:0 auto;padding:22px 20px 36px;display:grid;grid-template-columns:auto minmax(280px,1fr);gap:32px;align-items:start}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{justify-self:center;position:relative;aspect-ratio:var(--ar);width:min(calc(100vw - 40px),calc(min(70vh,640px) * var(--ar)));border-radius:6px;box-shadow:0 0 0 1px #2a2a2a,0 24px 50px -20px rgba(255,255,255,.12)}
+.stage img{display:block;width:100%;height:100%;object-fit:contain;background:#fff;border-radius:6px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:6px;touch-action:none;cursor:grab;transition:opacity .6s}
+.stage.open canvas{opacity:0;pointer-events:none}
+.bow{position:absolute;left:50%;top:50%;width:min(135px,46.5%);transform:translate(-50%,-50%);transition:transform .7s cubic-bezier(.3,-.3,.5,1),opacity .7s;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+.bow.off{transform:translate(60%,-260%) rotate(40deg);opacity:0}
+.scrap{position:absolute;width:16px;height:11px;clip-path:polygon(0 20%,60% 0,100% 40%,80% 100%,10% 80%);animation:fall 1.1s ease-in forwards;pointer-events:none;z-index:2}
+@keyframes fall{to{transform:translate(var(--dx),170px) rotate(var(--r));opacity:0}}
+.info h2{font-size:clamp(28px,4.5vw,40px);margin:4px 0 12px}
+.info p{max-width:62ch}
+.meta{color:var(--soft);font-size:15px;margin:0}
+.look{border-left:4px solid var(--red);background:var(--card);padding:12px 16px;margin:18px 0;border-radius:0 10px 10px 0}
+.look strong{color:var(--red)}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;font-size:15px;margin:18px 0 0}
+dt{color:var(--soft)}dd{margin:0}
+.cat{margin:16px 0 0}.cat a{color:#fff;font-weight:500;text-underline-offset:3px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{min-height:44px;padding:0 22px;border-radius:999px;border:2px solid #fff;background:#fff;color:#000;font-weight:500}
+.btn.alt{background:transparent;color:#fff}
+.info .meta{text-transform:none;letter-spacing:.01em}
+.clue{font-size:18px}
+</style>
+<main>
+<div class="stage" id="stage">
+<img id="img" alt="">
+<canvas id="cv" aria-hidden="true"></canvas>
+<svg class="bow" id="bow" viewBox="-62 -62 124 124" aria-hidden="true"></svg>
+</div>
+<section class="info" id="info" aria-live="polite"></section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);padding:18px 20px 28px;font-size:14px;color:var(--soft)}
+footer a{color:var(--blue)}
+</style>
+<footer><div class="wrap">Objects and images: The Wolfsonian–FIU, Miami Beach. Explore more at <a href="https://digital.wolfsonian.org">digital.wolfsonian.org</a>.</div></footer>
+
+<script>
+{
+const G=[
+{tab:'Gift 1',clue:'From the United States, 1942',img:'img/greetings.jpg',ar:913/1100,
+ alt:"Die-cut greeting card: a bald eagle with spread wings over a red V, against a blue starry sky with snowy clouds, with the words Season's Greetings in red.",
+ paper:{bg:'#b8262a',fg:'#f6e8cc',rib:'#2f5e98',edge:'#f6e8cc',motif:'star'},
+ title:"Season’s Greetings, 1942",meta:'Greeting card · United States',
+ story:["Made in 1942, America’s first full year at war, this small die-cut card folds the holiday season into the war effort. A bald eagle spreads its wings over a red V for Victory, set against a starry winter sky.",
+ "The Wolfsonian catalogues it under wartime finance and savings bonds. That year Americans were urged to give war bonds and stamps as holiday gifts, turning a season’s greeting into a contribution to the war."],
+ look:"The bald eagle, America’s national emblem, spreads its wings over the V for Victory sign that swept the Allied world in 1941, pairing national strength with confidence in winning the war.",
+ dl:[['Date','1942'],['Size','13 × 10 cm'],['Subjects','Wartime finance, savings bonds; eagle, V for Victory, stars, holly'],['Collection','Victory Gold Levi Collection'],['Object no.','XC2011.12.12.40']],url:'https://digital.wolfsonian.org/WOLF037295'},
+{tab:'Gift 2',clue:'From Vienna, about 1965',img:'img/austria.jpg',ar:693/1400,
+ alt:'Travel pamphlet cover reading Austria, Enjoyable Holidays in Austria: a brass band in Tyrolean hats marches above a lake with sailboats, snowy Alps and a village with an onion-domed church tower.',
+ paper:{bg:'#24624a',fg:'#f3e6cc',rib:'#d8352a',edge:'#f3e6cc',motif:'tree'},
+ title:'Enjoyable Holidays in Austria, c. 1965',meta:'Travel pamphlet · Vienna · Illustrated by Kosel',
+ story:["A brass band in Tyrolean hats marches out of the forest toward a lakeside village, with sailboats on the water and the Alps behind. Published in Vienna by the Austrian Federal Government, this 12-panel pamphlet invited English-speaking travelers to visit, with a color map inside.",
+ "Its “holidays” are the British kind: vacations, not festivities. Still, the picture-book scene of music, mountains and village life is the same one that holiday cards have borrowed for generations."],
+ look:"Follow the road to the onion-domed church tower at right, where villagers in traditional dress wait for the band to arrive.",
+ dl:[['Date','c. 1965 (year uncertain)'],['Size','21 × 11 cm, 12 panels'],['Publisher','Austrian Federal Government'],['Collection','Gift of the San Diego Historical Society'],['Object no.','XC2008.05.15.552']],url:'https://digital.wolfsonian.org/WOLF045652'}
+];
+const $=i=>document.getElementById(i),stage=$('stage'),img=$('img'),cv=$('cv'),ctx=cv.getContext('2d'),bow=$('bow'),info=$('info'),tabs=$('tabs');
+const petal='M0 0C-17-12-17-40 0-54 17-40 17-12 0 0Z',fold='M0-4C-5-18-4-38 0-50';
+const layers=[[9,1,0,.2],[9,.8,20,.08],[7,.6,8,0],[5,.4,36,0]];
+$('bow').innerHTML='<defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".42" stop-color="#fff" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>'+
+ layers.map(([n,sc,off,dk])=>Array.from({length:n},(_,i)=>`<g transform="rotate(${off+i*360/n}) scale(${sc})"><path d="${petal}" fill="currentColor"/><path d="${petal}" fill="url(#pg)"/>${dk?`<path d="${petal}" fill="#000" fill-opacity="${dk}"/>`:''}<path d="${fold}" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1"/></g>`).join('')).join('')+
+ '<circle r="7" fill="currentColor"/><circle r="7" fill="url(#pg)"/>';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=0,opened=[false,false],started=false,down=false,last=null,moves=0,dpr=1;
+
+function star(x,cx,cy,r){x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;x.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q)}x.closePath();x.fill()}
+function tree(x,cx,cy,r){x.beginPath();x.moveTo(cx,cy-r);x.lineTo(cx+r*.75,cy+r*.75);x.lineTo(cx-r*.75,cy+r*.75);x.closePath();x.fill();x.fillRect(cx-r*.12,cy+r*.75,r*.24,r*.35)}
+function paint(){
+ const W=cv.width,H=cv.height,x=ctx,p=G[cur].paper,s=dpr;
+ x.globalCompositeOperation='source-over';x.fillStyle=p.bg;x.fillRect(0,0,W,H);x.fillStyle=p.fg;
+ const st=44*s;let r=0;
+ for(let y=st/2;y<H+st;y+=st*.8,r++)for(let X=r%2?st/2:0;X<W+st;X+=st)p.motif=='star'?star(x,X,y,8*s):tree(x,X,y,10*s);
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'rgba(255,255,255,.14)');g.addColorStop(.5,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.18)');x.fillStyle=g;x.fillRect(0,0,W,H);
+ const rw=Math.max(18*s,Math.min(W,H)*.12),e=2*s,i=4*s;
+ x.fillStyle=p.rib;x.fillRect(W/2-rw/2,0,rw,H);x.fillRect(0,H/2-rw/2,W,rw);
+ x.fillStyle=p.edge;x.fillRect(W/2-rw/2+i,0,e,H);x.fillRect(W/2+rw/2-i-e,0,e,H);x.fillRect(0,H/2-rw/2+i,W,e);x.fillRect(0,H/2+rw/2-i-e,W,e);
+}
+function size(){if(started)return;const b=stage.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(b.width*dpr);cv.height=Math.round(b.height*dpr);paint()}
+const ro=new ResizeObserver(()=>size());ro.observe(stage);
+
+function pt(e){const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)*cv.width/b.width,y:(e.clientY-b.top)*cv.height/b.height}}
+function rad(){return Math.max(24*dpr,cv.width*.1)}
+function blob(p){const R=rad();ctx.globalCompositeOperation='destination-out';ctx.beginPath();for(let k=0;k<14;k++){const a=k/14*Math.PI*2,q=R*(.7+Math.random()*.45);ctx.lineTo(p.x+Math.cos(a)*q,p.y+Math.sin(a)*q)}ctx.closePath();ctx.fill()}
+function seg(a,b){
+ const R=rad(),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,n=Math.max(2,Math.ceil(len/(8*dpr))),L=[],Rt=[];
+ for(let k=0;k<=n;k++){const t=k/n,x=a.x+dx*t,y=a.y+dy*t,j=()=>R*(.7+Math.random()*.45);const u=j(),v=j();L.push([x+nx*u,y+ny*u]);Rt.push([x-nx*v,y-ny*v])}
+ ctx.globalCompositeOperation='destination-out';ctx.beginPath();L.forEach(q=>ctx.lineTo(q[0],q[1]));Rt.reverse().forEach(q=>ctx.lineTo(q[0],q[1]));ctx.closePath();ctx.fill();blob(b);
+}
+function scrap(p){
+ if(reduced)return;const s=document.createElement('i');s.className='scrap';
+ s.style.cssText=`left:${p.x/dpr}px;top:${p.y/dpr}px;background:${G[cur].paper.bg};--dx:${(Math.random()*80-40).toFixed(0)}px;--r:${(Math.random()*540-270).toFixed(0)}deg`;
+ stage.append(s);setTimeout(()=>s.remove(),1200);
+}
+function begin(){if(!started){started=true;bow.classList.add('off')}}
+function check(){
+ const W=cv.width,H=cv.height;if(!W||!H)return;const d=ctx.getImageData(0,0,W,H).data,st=Math.max(6,Math.round(10*dpr));let n=0,c=0;
+ for(let y=0;y<H;y+=st)for(let x=0;x<W;x+=st){n++;if(d[(y*W+x)*4+3]<10)c++}
+ if(c/n>.55)reveal();
+}
+cv.addEventListener('pointerdown',e=>{if(opened[cur])return;down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}last=pt(e);begin();blob(last);scrap(last)});
+cv.addEventListener('pointermove',e=>{if(!down)return;const p=pt(e);seg(last,p);last=p;if(++moves%3==0)scrap(p);if(moves%8==0)check()});
+const up=()=>{if(down){down=false;check()}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+function auto(){
+ if(opened[cur])return;begin();const W=cv.width,H=cv.height,t0=performance.now(),dur=reduced?0:1000;
+ const f=t=>{const p=Math.min(1,dur?(t-t0)/dur:1),d=p*(W+H)*1.06;ctx.globalCompositeOperation='destination-out';ctx.beginPath();ctx.moveTo(0,0);
+  for(let k=0;k<=24;k++){const u=k/24,j=(Math.random()-.5)*30*dpr;ctx.lineTo(d*(1-u)+j,d*u+j)}ctx.closePath();ctx.fill();
+  if(Math.random()<.5)scrap({x:Math.min(W-10,d*Math.random()),y:Math.min(H-10,d*Math.random())});
+  p<1?requestAnimationFrame(f):reveal()};
+ requestAnimationFrame(f);
+}
+function reveal(){if(opened[cur])return;opened[cur]=true;started=true;stage.classList.add('open');bow.classList.add('off');render()}
+function rewrap(){opened[cur]=false;started=false;size();stage.classList.remove('open');bow.classList.remove('off');render()}
+
+function render(){
+ const o=G[cur];
+ tabs.innerHTML=G.map((g,i)=>`<button class="tab${opened[i]?' done':''}" role="tab" id="t${i}" aria-selected="${i==cur}" tabindex="${i==cur?0:-1}"><b>${g.tab}</b><span>${g.clue}</span></button>`).join('');
+ const other=cur?'Previous gift':'Next gift';
+ info.innerHTML=opened[cur]
+  ?`<p class="meta">${o.meta}</p><h2>${o.title}</h2>${o.story.map(s=>`<p>${s}</p>`).join('')}<div class="look"><strong>Look closer.</strong> ${o.look}</div><dl>${o.dl.map(d=>`<dt>${d[0]}</dt><dd>${d[1]}</dd>`).join('')}</dl><p class="cat"><a href="${o.url}">View in the digital catalogue ↗</a></p><div class="btns"><button class="btn" id="go">${other}</button><button class="btn alt" id="rw">Wrap it again</button></div>`
+  :`<p class="meta">${o.tab} of ${G.length}</p><h2>What’s inside?</h2><p class="clue">${o.clue}.</p><p>Drag across the gift to tear it open, or press Unwrap.</p><div class="btns"><button class="btn" id="un">Unwrap</button><button class="btn alt" id="go">${other}</button></div>`;
+ img.alt=opened[cur]?o.alt:'A wrapped gift';
+}
+function show(i){cur=i;started=opened[i];stage.style.setProperty('--ar',G[i].ar);img.src=G[i].img;bow.style.color=G[i].paper.rib;stage.classList.toggle('open',opened[i]);bow.classList.toggle('off',opened[i]);render();if(!opened[i]){started=false;requestAnimationFrame(size)}}
+
+tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)show(+b.id.slice(1))});
+tabs.addEventListener('keydown',e=>{if(e.key=='ArrowRight'||e.key=='ArrowLeft'){show((cur+1)%G.length);$('t'+cur).focus()}});
+info.addEventListener('click',e=>{const id=e.target.id;if(id=='un')auto();else if(id=='rw')rewrap();else if(id=='go')show((cur+1)%G.length)});
+
+const h=window.claude?.hot;h?.snapshot(()=>({cur,opened}));
+const start=d=>{if(Array.isArray(d?.opened))opened=d.opened.slice(0,2).map(Boolean);show((d?.cur|0)%G.length)};
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>
